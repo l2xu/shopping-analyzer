@@ -1,0 +1,9 @@
+# Accent color for tabs, sliders and selected options. Set for both themes, so
+# Streamlit keeps following the system's light/dark mode.
+[theme.light]
+primaryColor = "#445E55"
+
+# The same green, lighter: #445E55 has only 2.7:1 contrast on the dark
+# background, this one 5.9:1
+[theme.dark]
+primaryColor = "#659A88"
