@@ -21,8 +21,9 @@ class ProgressState:
 class ReceiptProgressDisplay:
     """Render a fixed 3-line progress block in the terminal."""
 
-    def __init__(self, bar_width: int = 35) -> None:
+    def __init__(self, bar_width: int = 35, added_label: str = "Neu") -> None:
         self.bar_width = bar_width
+        self.added_label = added_label
         self._initialized = False
 
     def render(self, state: ProgressState) -> None:
@@ -40,7 +41,7 @@ class ReceiptProgressDisplay:
 
         line1 = f"[{bar}] {state.current}/{state.total} ({percentage:5.1f}%)"
         line2 = (
-            f"Neu: {state.added} | Uebersprungen: {state.skipped} "
+            f"{self.added_label}: {state.added} | Uebersprungen: {state.skipped} "
             f"| Fehler: {state.errors} | Artikel: {state.items}"
         )
         line3 = f"Aktuell: {state.current_receipt}"

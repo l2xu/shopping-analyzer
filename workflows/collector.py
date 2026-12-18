@@ -7,6 +7,7 @@ import requests
 from config import LidlConfig
 from api import get_tickets_page, get_receipt_details_and_html
 from storage import load_existing_receipts, add_receipt_to_json
+from storage.file_manager import backup_receipts_file
 from .progress_display import ReceiptProgressDisplay, ProgressState
 
 
@@ -65,12 +66,17 @@ def collect_all_receipt_ids(session: requests.Session) -> List[str]:
     return all_receipt_ids
 
 
-def process_all_tickets(session: requests.Session) -> Tuple[int, int, int]:
+def process_all_tickets(
+    session: requests.Session, refresh: bool = False
+) -> Tuple[int, int, int]:
     """
     Process all tickets efficiently by collecting IDs first, then fetching HTML.
 
     Args:
         session: requests.Session with authentication
+        refresh: If True, read receipts that are already stored again and
+                 replace them. The receipts file is copied to a backup first.
+                 Stored receipts the account no longer lists stay unchanged.
 
     Returns:
         tuple: (processed_count, skipped_count, total_pages)
@@ -87,13 +93,22 @@ def process_all_tickets(session: requests.Session) -> Tuple[int, int, int]:
     print(f"Zu verarbeitende Kassenbons: {len(all_receipt_ids)}")
     print(f"Bereits vorhandene: {len(existing_ids)}")
 
-    # Filter out already processed receipts
-    new_receipt_ids = [rid for rid in all_receipt_ids if rid not in existing_ids]
+    if refresh:
+        receipt_ids = all_receipt_ids
+        backup_path = backup_receipts_file()
+        if backup_path:
+            print(f"Sicherung der bisherigen Daten: {backup_path}")
+        not_listed = len(existing_ids - set(all_receipt_ids))
+        if not_listed:
+            print(f"Nicht mehr im Lidl-Konto, bleiben unverändert: {not_listed}")
+        print(f"Kassenbons neu einzulesen: {len(receipt_ids)}")
+    else:
+        # Filter out already processed receipts
+        receipt_ids = [rid for rid in all_receipt_ids if rid not in existing_ids]
+        print(f"Neue Kassenbons zu verarbeiten: {len(receipt_ids)}")
 
-    print(f"Neue Kassenbons zu verarbeiten: {len(new_receipt_ids)}")
-
-    progress = ReceiptProgressDisplay()
-    total_new = len(new_receipt_ids)
+    progress = ReceiptProgressDisplay(added_label="Eingelesen" if refresh else "Neu")
+    total_new = len(receipt_ids)
     total_items = 0
     error_count = 0
     current_receipt = "-"
@@ -111,7 +126,7 @@ def process_all_tickets(session: requests.Session) -> Tuple[int, int, int]:
     )
 
     # Process each new receipt
-    for i, receipt_id in enumerate(new_receipt_ids, 1):
+    for i, receipt_id in enumerate(receipt_ids, 1):
         current_receipt = receipt_id
         progress.render(
             ProgressState(
