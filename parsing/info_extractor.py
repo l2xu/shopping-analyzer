@@ -1,17 +1,22 @@
 """Extract basic receipt information from HTML content."""
 
 import re
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from bs4 import BeautifulSoup
 
 
 def extract_basic_receipt_info_from_html(
-    soup: BeautifulSoup, receipt_id: str, receipt_date: str, store: str
+    soup: BeautifulSoup,
+    receipt_id: str,
+    receipt_date: str,
+    store: str,
+    purchase_time: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Extract basic receipt information using the exact logic from the provided code snippet."""
     receipt_data = {
         "id": receipt_id,
         "purchase_date": receipt_date,
+        "purchase_time": purchase_time,  # "HH:MM", local time
         "total_price": None,  # Final amount actually paid
         "total_price_no_saving": None,  # Sum of all items without any savings
         "saved_amount": None,  # Regular savings (Preisvorteil, Rabatt)
