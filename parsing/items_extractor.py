@@ -2,7 +2,91 @@
 
 import re
 from typing import List, Dict, Any
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
+
+
+def _normalize(text: str) -> str:
+    """Collapse whitespace so printed text and attributes can be compared."""
+    return " ".join(text.split())
+
+
+def _split_run(run: List[List[Tag]], description: str) -> List[List[Tag]]:
+    """
+    Split consecutive lines of the same article into one span list per item.
+
+    A line that shows the article name starts an item. Other lines, such as
+    the weight line of a kg article ("0,340 kg x 1,29 EUR/kg"), belong to
+    that item: in German receipts they follow the name line, in Bulgarian
+    receipts ("0,248 x 3,55") they come before it.
+    """
+    name = _normalize(description)
+
+    def is_name_line(line: List[Tag]) -> bool:
+        return name in _normalize("".join(span.get_text() for span in line))
+
+    if sum(is_name_line(line) for line in run) <= 1:
+        return [[span for line in run for span in line]]
+
+    details_first = not is_name_line(run[0])
+    groups: List[List[Tag]] = []
+    pending: List[Tag] = []
+    for line in run:
+        if is_name_line(line):
+            groups.append(pending + line)
+            pending = []
+        elif groups and not details_first:
+            groups[-1].extend(line)
+        else:
+            pending.extend(line)
+    if pending:
+        groups[-1].extend(pending)
+    return groups
+
+
+def _group_spans_into_items(article_spans: List[Tag]) -> List[List[Tag]]:
+    """
+    Group the article spans of a receipt into one span list per purchased item.
+
+    Every printed line has its own id (purchase_list_line_N). The same
+    article can be on several lines, e.g. "Spaghetti 0,79 x 2" followed by
+    "Spaghetti 0,79", or "Pfand 0,25" twice. Each of those lines is a
+    purchase of its own and must not be merged.
+
+    Without line ids all spans of an article form one item.
+    """
+    spans = [
+        span
+        for span in article_spans
+        if span.get("data-art-id") and span.get("data-art-description")
+    ]
+
+    def key(span: Tag):
+        return (span.get("data-art-id"), span.get("data-art-description"))
+
+    if not any(span.get("id") for span in spans):
+        by_article: Dict[Any, List[Tag]] = {}
+        for span in spans:
+            by_article.setdefault(key(span), []).append(span)
+        return list(by_article.values())
+
+    # Printed lines in receipt order: (article, [spans])
+    lines: List[Any] = []
+    for span in spans:
+        if lines and lines[-1][0] == key(span) and lines[-1][1][-1].get("id") == span.get("id"):
+            lines[-1][1].append(span)
+        else:
+            lines.append((key(span), [span]))
+
+    # Consecutive lines of the same article form a run, which may hold several items
+    groups: List[List[Tag]] = []
+    run: List[List[Tag]] = []
+    for index, (article, line) in enumerate(lines):
+        run.append(line)
+        is_last = index == len(lines) - 1
+        if is_last or lines[index + 1][0] != article:
+            groups.extend(_split_run(run, article[1]))
+            run = []
+    return groups
 
 
 def extract_receipt_items_from_html(soup: BeautifulSoup) -> List[Dict[str, Any]]:
@@ -16,20 +100,8 @@ def extract_receipt_items_from_html(soup: BeautifulSoup) -> List[Dict[str, Any]]
             print(f"Keine Artikel-Spans gefunden")
             return items
 
-        # Group spans by article ID and description to handle duplicates
-        # This handles cases where same article ID appears with different descriptions
-        items_by_id_and_desc = {}
-        for span in article_spans:
-            art_id = span.get("data-art-id")
-            art_description = span.get("data-art-description", "")
-            if art_id and art_description:
-                key = f"{art_id}_{art_description}"
-                if key not in items_by_id_and_desc:
-                    items_by_id_and_desc[key] = []
-                items_by_id_and_desc[key].append(span)
-
-        # Process each article
-        for art_id_and_desc, spans in items_by_id_and_desc.items():
+        # Process each purchased item
+        for spans in _group_spans_into_items(article_spans):
             try:
                 # Get the first span (should contain all the data attributes)
                 main_span = spans[0]
@@ -130,6 +202,9 @@ def extract_receipt_items_from_html(soup: BeautifulSoup) -> List[Dict[str, Any]]
 
                 items.append(
                     {
+                        # Lidl's article number: identifies a product across
+                        # receipts, even when its printed name differs
+                        "art_id": main_span.get("data-art-id"),
                         "name": art_description,
                         "price": unit_price,
                         "quantity": art_quantity,

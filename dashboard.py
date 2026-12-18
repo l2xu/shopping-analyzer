@@ -223,7 +223,8 @@ if data:
                         'quantity': quantity,
                         'price': price,
                         'unit': unit,
-                        'total_value': quantity * price
+                        # Returns have a negative price and quantity, their value is negative
+                        'total_value': -abs(quantity * price) if quantity < 0 or price < 0 else quantity * price
                     })
 
         if items_data:

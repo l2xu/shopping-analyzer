@@ -40,10 +40,16 @@ def parse_receipt_html(
         try:
             item_price = float(item.get("price", "0").replace(",", "."))
             item_qty = float(item.get("quantity", "1").replace(",", "."))
-            total_from_items += item_price * item_qty
+            line_total = item_price * item_qty
+            # Returns (e.g. "RETOURE Sodaw." -14,00 x -1) have a negative price
+            # and a negative quantity, but must lower the total
+            if item_price < 0 or item_qty < 0:
+                line_total = -abs(line_total)
+            total_from_items += line_total
         except (ValueError, AttributeError):
             pass
 
+    computed_paid = None
     if total_from_items > 0:
         receipt_data["total_price_no_saving"] = f"{total_from_items:.2f}".replace(
             ".", ","
@@ -52,7 +58,8 @@ def parse_receipt_html(
         # Extract savings to calculate final paid price
         total_savings = 0.0
 
-        # Add regular savings (Preisvorteil, Rabatt)
+        # Add regular savings (Preisvorteil, Rabatt). This includes the sticker
+        # discounts (RABATT X%), so they are not added again.
         if receipt_data.get("saved_amount"):
             try:
                 saved_amount = float(receipt_data["saved_amount"].replace(",", "."))
@@ -68,19 +75,6 @@ def parse_receipt_html(
                 )
                 total_savings += lidl_savings
             except (ValueError, AttributeError):
-                pass
-
-        # Add sticker discounts (RABATT X%) if present
-        if receipt_data.get("sticker_discount_amount"):
-            try:
-                sd = receipt_data["sticker_discount_amount"]
-                # handle stored float or string with comma
-                if isinstance(sd, str):
-                    sd_val = float(sd.replace(",", "."))
-                else:
-                    sd_val = float(sd)
-                total_savings += sd_val
-            except (ValueError, TypeError, AttributeError):
                 pass
 
         # Extract pfand savings from HTML
@@ -127,9 +121,18 @@ def parse_receipt_html(
             receipt_data["saved_pfand"] = f"{pfand_savings:.2f}".replace(".", ",")
             total_savings += pfand_savings
 
-        # Calculate final paid price
-        final_paid = total_from_items - total_savings
-        if final_paid > 0:
-            receipt_data["total_price"] = f"{final_paid:.2f}".replace(".", ",")
+        # Paid price computed from items and savings
+        computed_paid = total_from_items - total_savings
+
+    # The amount actually paid: from the API, else "zu zahlen" on the receipt
+    # (already in total_price). Only if neither is there, use the computed one.
+    try:
+        api_total = float(total_amount or 0)
+    except (TypeError, ValueError):
+        api_total = 0.0
+    if api_total:
+        receipt_data["total_price"] = f"{api_total:.2f}".replace(".", ",")
+    elif receipt_data.get("total_price") is None and computed_paid and computed_paid > 0:
+        receipt_data["total_price"] = f"{computed_paid:.2f}".replace(".", ",")
 
     return receipt_data
