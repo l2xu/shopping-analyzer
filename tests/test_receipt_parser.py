@@ -62,3 +62,16 @@ def test_kg_item_span_not_treated_as_pfand():
     assert result.get("saved_pfand") is None, (
         f"saved_pfand should be None but got {result.get('saved_pfand')!r}"
     )
+
+
+def test_purchase_time_is_stored_next_to_date():
+    result = parse_receipt_html(
+        BG_RECEIPT_NO_PFAND, "r1", "2024.01.15", 0.0, "Lidl BG", "17:31"
+    )
+    assert result["purchase_date"] == "2024.01.15"
+    assert result["purchase_time"] == "17:31"
+
+
+def test_purchase_time_defaults_to_none():
+    result = parse_receipt_html(BG_RECEIPT_NO_PFAND, "r1", "2024.01.15", 0.0, "Lidl BG")
+    assert result["purchase_time"] is None

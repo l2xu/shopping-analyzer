@@ -1,7 +1,7 @@
 """Main receipt HTML parser."""
 
 import re
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from bs4 import BeautifulSoup
 
 from .info_extractor import extract_basic_receipt_info_from_html
@@ -9,7 +9,12 @@ from .items_extractor import extract_receipt_items_from_html
 
 
 def parse_receipt_html(
-    html_content: str, receipt_id: str, receipt_date: str, total_amount: float, store: str
+    html_content: str,
+    receipt_id: str,
+    receipt_date: str,
+    total_amount: float,
+    store: str,
+    purchase_time: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Parse receipt HTML content to extract items and other data using the exact mechanisms from the provided code snippet.
@@ -20,6 +25,7 @@ def parse_receipt_html(
         receipt_date: Receipt date
         total_amount: Total amount from API (might be 0)
         store: Store name
+        purchase_time: Time of purchase as "HH:MM", if known
 
     Returns:
         dict: Parsed receipt data
@@ -28,7 +34,7 @@ def parse_receipt_html(
 
     # Extract basic receipt info using the exact logic from the provided code snippet
     receipt_data = extract_basic_receipt_info_from_html(
-        soup, receipt_id, receipt_date, store
+        soup, receipt_id, receipt_date, store, purchase_time
     )
 
     # Extract items using the exact logic from the provided code snippet

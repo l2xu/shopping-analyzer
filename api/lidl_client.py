@@ -93,6 +93,8 @@ def get_receipt_details_and_html(
 
         # Extract basic info
         receipt_date = ticket_data["date"][:10].replace("-", ".")
+        # The API date is local time, e.g. "2023-07-15T17:31:13"
+        purchase_time = ticket_data["date"][11:16] or None
         total_amount = ticket_data["totalAmount"]
 
         # Handle store info (could be nested or direct)
@@ -110,7 +112,7 @@ def get_receipt_details_and_html(
 
         # Parse the HTML receipt from the API
         parsed_data = parse_receipt_html(
-            html_content, receipt_id, receipt_date, total_amount, store
+            html_content, receipt_id, receipt_date, total_amount, store, purchase_time
         )
 
         return parsed_data

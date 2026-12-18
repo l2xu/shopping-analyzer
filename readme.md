@@ -144,7 +144,15 @@ After collecting your receipt data, you can view and analyze it using the intera
 streamlit run dashboard.py
 ```
 
-This will start a web-based dashboard accessible at `http://localhost:8501` where you can analyse your shopping history.
+This will start a web-based dashboard accessible at `http://localhost:8501` where you can analyse your shopping history. Pick a time range in the sidebar; the key figures at the top compare it with the period of the same length before. The tabs show:
+
+- **Verlauf (timeline)**: spending per month, week or day, records and a comparison of the years
+- **Gewohnheiten (habits)**: on which weekdays and at what times you shop, as charts and a weekday × hour heatmap
+- **Warenkorb (basket)**: your most bought articles, the size of your purchases and products you bought for the first time
+- **Preise (prices)**: how the regular prices of the articles you buy often have changed, and the price history of any article. Purchases at a weekly offer price are recognised and left out of the comparison.
+- **Ersparnisse (savings)**: Lidl Plus, discounts, sticker discounts and deposit returns per month
+
+The times of day need the purchase time, which older versions of this tool did not store. For receipts stored with an older version, run `python get_data.py initial --refresh` once.
 
 ---
 
@@ -285,7 +293,15 @@ Nach dem Sammeln Ihrer Kassenbondaten können Sie diese mit dem interaktiven Das
 streamlit run dashboard.py
 ```
 
-Anschließend können Sie über den Link auf Ihr Dashboard zugreifen. Dies startet ein webbasiertes Dashboard, das unter `http://localhost:8501` erreichbar ist.
+Anschließend können Sie über den Link auf Ihr Dashboard zugreifen. Dies startet ein webbasiertes Dashboard, das unter `http://localhost:8501` erreichbar ist. In der Seitenleiste wählen Sie den Zeitraum; die Kennzahlen oben vergleichen ihn mit dem gleich langen Zeitraum davor. Die Tabs zeigen:
+
+- **Verlauf**: Ausgaben pro Monat, Woche oder Tag, Rekorde und einen Jahresvergleich
+- **Gewohnheiten**: an welchen Wochentagen und zu welchen Uhrzeiten Sie einkaufen, als Diagramme und als Heatmap Wochentag × Uhrzeit
+- **Warenkorb**: Ihre meistgekauften Artikel, die Größe Ihrer Einkäufe und neu entdeckte Produkte
+- **Preise**: wie sich die Normalpreise Ihrer Stammartikel verändert haben, und den Preisverlauf jedes Artikels. Käufe zum Angebotspreis werden erkannt und nicht mitgezählt.
+- **Ersparnisse**: Lidl Plus, Preisvorteile, Sticker-Rabatte und Pfandrückgaben pro Monat
+
+Für die Uhrzeiten braucht es die Einkaufszeit, die ältere Versionen dieses Tools nicht gespeichert haben. Für Kassenbons aus einer älteren Version einmal `python get_data.py initial --refresh` ausführen.
 
 ---
 
