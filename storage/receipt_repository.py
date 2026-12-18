@@ -1,9 +1,26 @@
 """Receipt repository for CRUD operations."""
 
 from datetime import datetime
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 
 from .file_manager import load_existing_receipts, save_receipts_to_json
+
+# Formats purchase_date has been stored in: "%Y.%m.%d" since the move to the
+# Lidl API (10/2025), "%d.%m.%Y %H:%M" in the first, web scraping version.
+# Files from users who updated in between contain both.
+PURCHASE_DATE_FORMATS = ("%Y.%m.%d", "%d.%m.%Y %H:%M", "%d.%m.%Y")
+
+
+def parse_purchase_date(date_str: Optional[str]) -> Optional[datetime]:
+    """Parse a stored purchase_date in any of the formats used so far."""
+    if not date_str:
+        return None
+    for fmt in PURCHASE_DATE_FORMATS:
+        try:
+            return datetime.strptime(date_str, fmt)
+        except ValueError:
+            continue
+    return None
 
 
 def add_receipt_to_json(receipt_data: Dict[str, Any], verbose: bool = True) -> None:
@@ -40,16 +57,7 @@ def sort_receipts_by_date() -> int:
     _, receipts = load_existing_receipts()
 
     def get_date_key(receipt):
-        date_str = receipt.get("purchase_date")
-        if not date_str:
-            return datetime.min
-        try:
-            return datetime.strptime(date_str, "%d.%m.%Y %H:%M")
-        except ValueError:
-            try:
-                return datetime.strptime(date_str, "%d.%m.%Y")
-            except ValueError:
-                return datetime.min
+        return parse_purchase_date(receipt.get("purchase_date")) or datetime.min
 
     sorted_receipts = sorted(receipts, key=get_date_key, reverse=True)
     save_receipts_to_json(sorted_receipts)
