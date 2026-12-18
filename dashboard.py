@@ -3,6 +3,8 @@ import pandas as pd
 import json
 import os # Imported to check for file existence
 
+from storage import parse_purchase_date
+
 # --- Data Loading and Preparation ---
 
 # Define the filename
@@ -43,7 +45,8 @@ if data:
         return float(str(x).replace(',', '.'))
 
     # Apply conversions
-    df['purchase_date'] = pd.to_datetime(df['purchase_date'], format='%Y.%m.%d')
+    # Older versions stored the date in a different format, see parse_purchase_date
+    df['purchase_date'] = pd.to_datetime(df['purchase_date'].map(parse_purchase_date))
     df['total_price'] = df['total_price'].apply(to_float)
     df['saved_amount'] = df['saved_amount'].apply(to_float)
     df['lidlplus_saved_amount'] = df['lidlplus_saved_amount'].apply(to_float) if 'lidlplus_saved_amount' in df.columns else 0.0
