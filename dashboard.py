@@ -55,6 +55,11 @@ if data:
         df['sticker_discount_amount'] = df['sticker_discount_amount'].apply(to_float)
     else:
         df['sticker_discount_amount'] = 0.0
+    # Pfand returns (Pfandrückgabe lines on the receipt)
+    if 'saved_pfand' in df.columns:
+        df['saved_pfand'] = df['saved_pfand'].apply(to_float)
+    else:
+        df['saved_pfand'] = 0.0
 
     # --- Data Filtering ---
     # Filter out entries with null/zero total_price or empty items array
@@ -152,6 +157,14 @@ if data:
     sticker_percentage = (sticker_saved / total_spent * 100) if total_spent > 0 else 0
     col1.metric("Sticker Rabatte gespart", f"€{sticker_saved:,.2f}")
     col2.metric("Sticker Sparquote", f"{sticker_percentage:.1f}%")
+
+    # Fifth row: Pfand returns
+    st.markdown("##### Pfandrückgaben")
+    col1, col2 = st.columns(2)
+    pfand_returned = filtered_df['saved_pfand'].sum()
+    pfand_receipts = int((filtered_df['saved_pfand'] > 0).sum())
+    col1.metric("Pfand zurückbekommen", f"€{pfand_returned:,.2f}")
+    col2.metric("Einkäufe mit Pfandrückgabe", f"{pfand_receipts}")
 
     st.markdown("---")
 
