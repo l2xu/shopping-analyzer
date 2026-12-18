@@ -5,38 +5,29 @@ from typing import Optional
 import requests
 
 from config import LidlConfig
-from cli.prompts import select_auth_method
-from .file_auth import load_cookies_from_file
+from cli.prompts import select_browser
 from .browser_auth import extract_browser_cookies
 
 
-def setup_and_test_session(
-    auth_method: Optional[str] = None,
-    cookies_file: Optional[str] = None,
-) -> Optional[requests.Session]:
+def setup_and_test_session(browser: Optional[str] = None) -> Optional[requests.Session]:
     """
     Common setup logic for both initial_setup and update_data.
     Handles browser selection, cookie extraction, and API testing.
 
     Args:
-        auth_method: Authentication method - 'firefox', 'chrome', 'chromium', or 'file'.
-                     If None, prompts user interactively.
-        cookies_file: Path to cookies file (only used when auth_method is 'file').
+        browser: Browser key from LidlConfig.SUPPORTED_BROWSERS (e.g. 'firefox').
+                 If None, prompts user interactively.
 
     Returns:
         requests.Session: Authenticated session if successful, None otherwise
     """
-    # Use provided auth_method or prompt user interactively
-    if auth_method is None:
-        auth_method = select_auth_method()
+    # Use provided browser or prompt user interactively
+    if browser is None:
+        browser = select_browser()
+        if browser is None:
+            return None
 
-    # Extract cookies based on selected method
-    if auth_method == "file":
-        session = load_cookies_from_file(cookies_file)
-    else:
-        # auth_method is the browser name ('firefox', 'chrome', or 'chromium')
-        session = extract_browser_cookies(auth_method)
-    
+    session = extract_browser_cookies(browser)
     if not session:
         return None
 

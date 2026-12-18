@@ -8,9 +8,11 @@ For monthly updates (adds only new data and sorts by date), use the 'update' com
 Usage:
     python get_data.py                             # Interactive menu
     python get_data.py initial --browser firefox   # Non-interactive initial setup
-    python get_data.py update --browser chromium   # Non-interactive update
-    python get_data.py initial --cookies-file cookies.json  # Use cookie file
+    python get_data.py update --browser safari     # Non-interactive update
     python get_data.py update --country bg --browser chromium  # Bulgaria
+
+Supported browsers: firefox, chrome, chromium, edge, brave, safari (macOS only).
+You have to be logged in to Lidl Plus on the Lidl website in that browser.
 """
 
 import argparse
@@ -31,16 +33,10 @@ def create_parser() -> argparse.ArgumentParser:
 
     # Common arguments for both subcommands
     def add_common_args(subparser: argparse.ArgumentParser) -> None:
-        group = subparser.add_mutually_exclusive_group()
-        group.add_argument(
+        subparser.add_argument(
             "--browser",
-            choices=["firefox", "chrome", "chromium"],
-            help="Browser to extract cookies from (non-interactive mode)",
-        )
-        group.add_argument(
-            "--cookies-file",
-            metavar="FILE",
-            help="Path to cookies JSON file (non-interactive mode)",
+            choices=list(LidlConfig.get_available_browsers()),
+            help="Browser in which you are logged in to Lidl Plus (non-interactive mode)",
         )
         subparser.add_argument(
             "--country",
@@ -66,18 +62,13 @@ def create_parser() -> argparse.ArgumentParser:
 
 
 def run_workflow(args: argparse.Namespace, workflow_func) -> bool:
-    """Run a workflow with the appropriate auth method."""
+    """Run a workflow with the browser given on the command line."""
     # Set country if provided
     if args.country:
         LidlConfig.set_country(args.country)
 
-    if args.browser:
-        return workflow_func(auth_method=args.browser)
-    elif args.cookies_file:
-        return workflow_func(auth_method="file", cookies_file=args.cookies_file)
-    else:
-        # Interactive mode
-        return workflow_func()
+    # Without --browser the user is asked interactively
+    return workflow_func(browser=args.browser)
 
 
 if __name__ == "__main__":

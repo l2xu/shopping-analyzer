@@ -7,17 +7,13 @@ from storage import sort_receipts_by_date
 from .collector import process_all_tickets
 
 
-def initial_setup(
-    auth_method: Optional[str] = None,
-    cookies_file: Optional[str] = None,
-) -> bool:
+def initial_setup(browser: Optional[str] = None) -> bool:
     """
     Extract all historical receipt data using the API.
 
     Args:
-        auth_method: Authentication method - 'firefox', 'chrome', 'chromium', or 'file'.
-                     If None, prompts user interactively.
-        cookies_file: Path to cookies file (only used when auth_method is 'file').
+        browser: Browser key from LidlConfig.SUPPORTED_BROWSERS (e.g. 'firefox').
+                 If None, prompts user interactively.
 
     Returns:
         bool: True if successful, False otherwise
@@ -25,7 +21,7 @@ def initial_setup(
     print("=== INITIAL SETUP: Extrahiere alle Kassenbons ===")
 
     # Setup session with browser selection, cookie extraction, and API testing
-    session = setup_and_test_session(auth_method, cookies_file)
+    session = setup_and_test_session(browser)
     if not session:
         return False
 
