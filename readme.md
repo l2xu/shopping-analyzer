@@ -106,7 +106,8 @@ You'll see a menu with options:
 
 1. Initial Setup - Extract all historical receipt data (choose this for first run)
 2. Update Data - Add only new receipts
-3. Exit
+3. Re-read all receipts - Download all receipts again and replace the stored ones (after an update of this tool)
+4. Exit
 
 **Step 4: Choose your browser**
 
@@ -128,6 +129,8 @@ The program will automatically extract data from all your receipts (after 14.02.
 ⚠️ **Important**: This process may take some time, so grab a coffee or take a short walk! If the process crashes for any reason, simply run it again - the program will resume from where it left off.
 
 **For future updates**: When you want to add new receipts later, run `python get_data.py` again and choose option 2 (Update Data). This will only extract new receipts that aren't already in your data.
+
+**After an update of this tool**: Receipts that are already in `lidl_receipts.json` are not read again, so fixes to how receipts are read only apply to new receipts. To apply them to all your receipts, choose option 3 or run `python get_data.py initial --refresh`. This downloads all receipts again and replaces the stored ones. Your previous data is saved to `lidl_receipts.json.bak` first. Receipts that your Lidl account no longer lists stay as they are.
 
 ### Output
 
@@ -240,7 +243,8 @@ Sie haben die Wahl zwischen:
 
 1. Initial Setup - Alle historischen Kassenbondaten extrahieren (für den ersten Durchlauf)
 2. Update Data - Nur neue Kassenbons hinzufügen
-3. Exit - Beenden
+3. Alle Kassenbons neu einlesen - Alle Kassenbons erneut herunterladen und die gespeicherten ersetzen (nach einem Update dieses Tools)
+4. Exit - Beenden
 
 Wählen Sie "1" für das Initial Setup und bestätigen Sie mit der Enter-Taste.
 
@@ -264,6 +268,8 @@ Nun wird das Programm automatisiert die Daten all Ihrer Kassenbons (nach dem 14.
 ⚠️ **Wichtiger Hinweis**: Dieser Prozess kann etwas dauern - holen Sie sich einen Kaffee oder gehen Sie eine kleine Runde spazieren! Sollte der Prozess aus irgendeinem Grund abstürzen, ist das kein Problem. Wiederholen Sie das Ganze einfach - das Programm springt schnell wieder zu der Stelle, wo es aufgehört hat.
 
 **Für künftige Updates**: Wenn Sie Ihre Daten in Zukunft updaten möchten (weil neue Kassenbons hinzugekommen sind), führen Sie einfach wieder `python get_data.py` aus und wählen Sie Option 2. Hierbei werden nur die neuesten, noch nicht vorhandenen Kassenbons extrahiert und zu Ihren Daten hinzugefügt.
+
+**Nach einem Update dieses Tools**: Kassenbons, die schon in der `lidl_receipts.json` stehen, werden nicht erneut eingelesen. Korrekturen beim Auslesen der Kassenbons wirken deshalb nur auf neue Kassenbons. Um sie auf alle Ihre Kassenbons anzuwenden, wählen Sie Option 3 oder führen Sie `python get_data.py initial --refresh` aus. Dabei werden alle Kassenbons erneut heruntergeladen und die gespeicherten ersetzt. Ihre bisherigen Daten werden vorher in `lidl_receipts.json.bak` gesichert. Kassenbons, die Ihr Lidl-Konto nicht mehr anzeigt, bleiben unverändert.
 
 ### Ausgabe
 

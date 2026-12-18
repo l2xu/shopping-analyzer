@@ -2,7 +2,8 @@
 
 import os
 import json
-from typing import Dict, List, Any
+import shutil
+from typing import Dict, List, Any, Optional
 
 
 def load_existing_receipts() -> tuple[set[str], list[Dict[str, Any]]]:
@@ -35,3 +36,19 @@ def save_receipts_to_json(receipts: List[Dict[str, Any]]) -> None:
     
     with open(LidlConfig.RECEIPTS_JSON_FILE, "w", encoding="utf-8") as file:
         json.dump(receipts, file, ensure_ascii=False, indent=2)
+
+
+def backup_receipts_file() -> Optional[str]:
+    """Copy the receipts file to <file>.bak before it is overwritten.
+
+    Returns:
+        The path of the backup, or None if there is no receipts file yet.
+    """
+    from config import LidlConfig
+
+    if not os.path.exists(LidlConfig.RECEIPTS_JSON_FILE):
+        return None
+
+    backup_path = LidlConfig.RECEIPTS_JSON_FILE + ".bak"
+    shutil.copy2(LidlConfig.RECEIPTS_JSON_FILE, backup_path)
+    return backup_path

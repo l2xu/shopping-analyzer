@@ -2,13 +2,15 @@
 Lidl Receipt Data Updater - Entry Point
 
 This is the main entry point for the shopping analyzer application.
-For first-time setup or complete refresh, use the 'initial' command.
+For first-time setup, use the 'initial' command.
 For monthly updates (adds only new data and sorts by date), use the 'update' command.
+To read all stored receipts again after an update of this tool, use 'initial --refresh'.
 
 Usage:
     python get_data.py                             # Interactive menu
     python get_data.py initial --browser firefox   # Non-interactive initial setup
     python get_data.py update --browser safari     # Non-interactive update
+    python get_data.py initial --refresh           # Re-read and replace all stored receipts
     python get_data.py update --country bg --browser chromium  # Bulgaria
 
 Supported browsers: firefox, chrome, chromium, edge, brave, safari (macOS only).
@@ -50,6 +52,12 @@ def create_parser() -> argparse.ArgumentParser:
         help="Extract all historical receipt data (first-time setup)",
     )
     add_common_args(initial_parser)
+    initial_parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Read all receipts again and replace the stored ones "
+        "(after an update of this tool). Makes a backup first.",
+    )
 
     # Update subcommand
     update_parser = subparsers.add_parser(
@@ -61,14 +69,14 @@ def create_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def run_workflow(args: argparse.Namespace, workflow_func) -> bool:
+def run_workflow(args: argparse.Namespace, workflow_func, **kwargs) -> bool:
     """Run a workflow with the browser given on the command line."""
     # Set country if provided
     if args.country:
         LidlConfig.set_country(args.country)
 
     # Without --browser the user is asked interactively
-    return workflow_func(browser=args.browser)
+    return workflow_func(browser=args.browser, **kwargs)
 
 
 if __name__ == "__main__":
@@ -76,7 +84,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     if args.command == "initial":
-        success = run_workflow(args, initial_setup)
+        success = run_workflow(args, initial_setup, refresh=args.refresh)
         if success:
             print("✓ Initial Setup erfolgreich abgeschlossen!")
         else:
