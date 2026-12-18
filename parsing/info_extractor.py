@@ -93,18 +93,20 @@ def extract_basic_receipt_info_from_html(
                             except ValueError:
                                 pass
 
-                        # If a monetary amount is present on the same line, treat as sticker monetary saving
                         if amount_match:
                             amount_str = amount_match.group(1)
                             try:
                                 amount_float = float(amount_str.replace(",", "."))
-                                # accumulate into regular savings as well for backward compatibility
+                                # Every Rabatt line is a regular saving
                                 total_regular_savings += amount_float
-                                # also accumulate into sticker-specific total
-                                # use a temp var to collect sticker amounts
-                                if receipt_data.get("sticker_discount_amount") is None:
-                                    receipt_data["sticker_discount_amount"] = 0.0
-                                receipt_data["sticker_discount_amount"] += amount_float
+                                # Only "RABATT 20%" lines are sticker discounts, not
+                                # "Aktionsrabatt" or "Rabatt Haferflocken". The
+                                # sticker amount is a part of saved_amount.
+                                if pct_match:
+                                    sticker = receipt_data.get("sticker_discount_amount") or 0.0
+                                    receipt_data["sticker_discount_amount"] = round(
+                                        sticker + amount_float, 2
+                                    )
                             except (ValueError, AttributeError):
                                 pass
         except:
@@ -118,29 +120,19 @@ def extract_basic_receipt_info_from_html(
     except:
         pass
 
-    # Extract Lidl Plus savings
+    # Extract Lidl Plus savings from the box "Mit Lidl Plus ... X,XX EUR gespart".
+    # Since 05/2026 receipts also have a box "Gesamter Preisvorteil ... EUR
+    # gespart" with the sum of all discounts, which must not be read here.
+    lidlplus_regex = re.compile(r"Mit Lidl Plus\W+(\d+,\d+)\s+EUR gespart")
     try:
-        # Look for the "Mit Lidl Plus" box that shows "X,XX EUR gespart"
-        try:
-            # First, try to find the specific "EUR gespart" text in the VAT info section
-            vat_info_elements = soup.find_all("span", class_="vat_info")
-            for element in vat_info_elements:
-                element_text = element.get_text().strip()
-                if "EUR gespart" in element_text:
-                    # Extract the amount before "EUR gespart"
-                    amount_match = re.search(r"(\d+,\d+)\s+EUR gespart", element_text)
-                    if amount_match:
-                        receipt_data["lidlplus_saved_amount"] = amount_match.group(1)
-                        break
-        except:
-            # Fallback: search in the entire page for "EUR gespart"
-            try:
-                page_text = soup.get_text()
-                gespart_match = re.search(r"(\d+,\d+)\s+EUR gespart", page_text)
-                if gespart_match:
-                    receipt_data["lidlplus_saved_amount"] = gespart_match.group(1)
-            except:
-                pass
+        vat_info_text = " ".join(
+            element.get_text() for element in soup.find_all("span", class_="vat_info")
+        )
+        amount_match = lidlplus_regex.search(vat_info_text) or lidlplus_regex.search(
+            soup.get_text()
+        )
+        if amount_match:
+            receipt_data["lidlplus_saved_amount"] = amount_match.group(1)
     except:
         pass
 
