@@ -10,17 +10,13 @@ from storage import load_existing_receipts, add_receipt_to_json, sort_receipts_b
 from .progress_display import ReceiptProgressDisplay, ProgressState
 
 
-def update_data(
-    auth_method: Optional[str] = None,
-    cookies_file: Optional[str] = None,
-) -> bool:
+def update_data(browser: Optional[str] = None) -> bool:
     """
     Add only new receipts and sort by date at the end.
 
     Args:
-        auth_method: Authentication method - 'firefox', 'chrome', 'chromium', or 'file'.
-                     If None, prompts user interactively.
-        cookies_file: Path to cookies file (only used when auth_method is 'file').
+        browser: Browser key from LidlConfig.SUPPORTED_BROWSERS (e.g. 'firefox').
+                 If None, prompts user interactively.
 
     Returns:
         bool: True if successful, False otherwise
@@ -28,7 +24,7 @@ def update_data(
     print("=== UPDATE: Füge neue Kassenbons hinzu ===")
 
     # Setup session with browser selection, cookie extraction, and API testing
-    session = setup_and_test_session(auth_method, cookies_file)
+    session = setup_and_test_session(browser)
     if not session:
         return False
 

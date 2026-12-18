@@ -19,7 +19,7 @@ Ein Python-Tool zum automatischen Extrahieren und Verwalten von Lidl-Kassenbonda
 
 ### Features
 
-- **Secure Login**: Prompts you to enter your Lidl credentials securely when running
+- **Browser Login**: Uses your existing Lidl Plus login from your browser, the tool never asks for or stores your password
 - **Receipt Extraction**: Downloads all receipt data including items, prices, and dates
 - **Smart Updates**: Only downloads new receipts during updates (no duplicates)
 - **Data Export**: Saves all data in JSON format for easy analysis
@@ -28,7 +28,7 @@ Ein Python-Tool zum automatischen Extrahieren und Verwalten von Lidl-Kassenbonda
 ### Prerequisites
 
 - [Python 3.7 or higher](https://www.python.org/downloads/)
-- [Google Chrome browser](https://www.google.com/chrome/) or [Mozilla Firefox browser](https://www.mozilla.org/firefox/) installed
+- One of these browsers: Firefox, Chrome, Chromium, Edge, Brave or Safari (macOS only)
 - Lidl Plus account with online purchase history
 
 ### Important Limitation
@@ -82,37 +82,17 @@ Now the project is successfully set up and you can start extracting data from yo
 
 ### Usage
 
-**Step 1: Choose your authentication method**
+**Step 1: Log in to Lidl Plus in your browser**
+
+Open the [Lidl website](https://www.lidl.de/mla/) in the browser you want to use and log in with your Lidl Plus account. Supported browsers: Firefox, Chrome, Chromium, Edge, Brave and Safari (macOS only).
 
 > [!WARNING] 
-> **🔐 Security Notice**: This tool requires access to your Lidl Plus account cookies to function. Please be aware of the following security considerations:
->
-> - **Cookie files contain sensitive authentication data** that can grant access to your Lidl Plus account
-> - **Never share your `lidl_cookies.json` file** with others or commit it to version control (Git)
-> - **Store cookie files securely** and delete them when no longer needed
-> - The automatic browser extraction is generally more secure as cookies are extracted temporarily from memory
+> **🔐 Security Notice**: The tool reads your Lidl login cookies from the browser you choose. They grant access to your Lidl Plus account, so they are only kept in memory while the program runs and only sent to the Lidl website. Nothing is written to disk.
 
-You have two options for authentication:
+⚠️ **Notes for macOS users**:
 
-**Option A: Automatic Browser Cookie Extraction (Recommended)**
-
-- Login to Lidl Plus in Firefox or Chrome and keep the browser open
-- [Lidl Login](https://www.lidl.de/mla/)
-- ⚠️ **Note for macOS users**: Chrome may not work due to keychain access restrictions. If you encounter a "key for cookie decryption" error, please use Firefox instead, which works more reliably on macOS.
-
-**Option B: Manual Cookie File**
-
-> [!CAUTION] 
-> **⚠️ Security Risk**: Manually exporting and storing cookies in a file poses additional security risks:
->
-> - The `lidl_cookies.json` file will contain your authentication tokens in plain text
-> - Anyone with access to this file can access your Lidl Plus account
-> - Ensure the file has appropriate permissions and is stored in a secure location
-> - Delete the file immediately after use if possible
-> - **Never upload this file to cloud storage, GitHub, or share it with anyone**
-
-- Export cookies using a browser extension like [EditThisCookie](https://chromewebstore.google.com/detail/editthiscookie-v3/ojfebgpkimhlhcblbalbfjblapadhbol?hl=de&utm_source=ext_sidebar)
-- Save them to a file named `lidl_cookies.json`
+- **Safari**: macOS only lets programs read Safari's cookies with Full Disk Access. Allow it for your terminal (or VS Code) under System Settings → Privacy & Security → Full Disk Access, then restart the terminal.
+- **Chrome, Chromium, Edge, Brave**: macOS asks for your password so the tool can read the browser's key from the keychain. Click "Allow". If you still get a "key for cookie decryption" error, use Firefox or Safari instead.
 
 **Step 2: Run the data extraction script**
 
@@ -128,15 +108,18 @@ You'll see a menu with options:
 2. Update Data - Add only new receipts
 3. Exit
 
-**Step 4: Choose your authentication method**
+**Step 4: Choose your browser**
 
-Choose how you want to authenticate:
+Choose the browser in which you are logged in to Lidl Plus:
 
-1. Firefox (automatic cookie extraction)
-2. Chrome (automatic cookie extraction)
-3. Cookie File (manual - using `lidl_cookies.json`)
+1. Firefox
+2. Chrome
+3. Chromium
+4. Edge
+5. Brave
+6. Safari (macOS only)
 
-If you chose option 3, make sure you have created a `lidl_cookies.json` file first.
+💡 **Tip**: You can skip both menus by passing the mode and browser directly, e.g. `python get_data.py update --browser firefox`.
 
 **Step 5: Automated data extraction**
 
@@ -166,7 +149,7 @@ This will start a web-based dashboard accessible at `http://localhost:8501` wher
 
 ### Funktionen
 
-- **Sicherer Login**: Fordert Sie zur sicheren Eingabe Ihrer Lidl-Zugangsdaten beim Ausführen auf
+- **Login über den Browser**: Nutzt Ihre bestehende Lidl-Plus-Anmeldung im Browser, das Tool fragt nie nach Ihrem Passwort und speichert es nicht
 - **Kassenbon-Extraktion**: Lädt alle Kassenbondaten inklusive Artikel, Preise und Daten herunter
 - **Intelligente Updates**: Lädt nur neue Kassenbons bei Updates herunter (keine Duplikate)
 - **Datenexport**: Speichert alle Daten im JSON-Format für einfache Analyse
@@ -175,7 +158,7 @@ This will start a web-based dashboard accessible at `http://localhost:8501` wher
 ### Voraussetzungen
 
 - [Python 3.7 oder höher](https://www.python.org/downloads/)
-- [Google Chrome browser](https://www.google.com/chrome/) oder [Mozilla Firefox Browser](https://www.mozilla.org/firefox/) installiert
+- Einer dieser Browser: Firefox, Chrome, Chromium, Edge, Brave oder Safari (nur macOS)
 - Lidl Plus Konto mit Online-Kaufverlauf
 
 ### Wichtige Einschränkung
@@ -233,37 +216,17 @@ Jetzt ist das Projekt erfolgreich aufgesetzt und Sie können anfangen, Ihre Date
 
 ### Verwendung
 
-**Schritt 1: Authentifizierungsmethode wählen**
+**Schritt 1: Im Browser bei Lidl Plus anmelden**
+
+Öffnen Sie die [Lidl-Website](https://www.lidl.de/mla/) in dem Browser, den Sie verwenden möchten, und melden Sie sich mit Ihrem Lidl-Plus-Konto an. Unterstützte Browser: Firefox, Chrome, Chromium, Edge, Brave und Safari (nur macOS).
 
 > [!WARNING] 
-> **🔐 Sicherheitshinweis**: Dieses Tool benötigt Zugriff auf Ihre Lidl Plus Account-Cookies, um zu funktionieren. Bitte beachten Sie folgende Sicherheitsaspekte:
->
-> - **Cookie-Dateien enthalten sensible Authentifizierungsdaten**, die Zugriff auf Ihr Lidl Plus Konto gewähren können
-> - **Teilen Sie Ihre `lidl_cookies.json` Datei niemals** mit anderen oder laden Sie sie in eine Versionsverwaltung (Git) hoch
-> - **Speichern Sie Cookie-Dateien sicher** und löschen Sie sie, wenn sie nicht mehr benötigt werden
-> - Die automatische Browser-Extraktion ist generell sicherer, da Cookies nur temporär aus dem Speicher extrahiert werden
+> **🔐 Sicherheitshinweis**: Das Tool liest Ihre Lidl-Login-Cookies aus dem gewählten Browser. Sie gewähren Zugriff auf Ihr Lidl-Plus-Konto. Deshalb hält das Tool sie nur während der Laufzeit im Arbeitsspeicher und schickt sie ausschließlich an die Lidl-Website. Es wird nichts auf die Festplatte geschrieben.
 
-Sie haben zwei Möglichkeiten zur Authentifizierung:
+⚠️ **Hinweise für macOS-Nutzer**:
 
-**Option A: Automatische Browser-Cookie-Extraktion (Empfohlen)**
-
-- Im Browser (Firefox oder Chrome) bei Lidl+Plus anmelden und den Browser geöffnet lassen
-- [Lidl Login](https://www.lidl.de/mla/)
-- ⚠️ **Hinweis für macOS-Nutzer**: Chrome funktioniert möglicherweise nicht aufgrund von Schlüsselbund-Zugriffsbeschränkungen. Falls ein "key for cookie decryption"-Fehler auftritt, verwenden Sie bitte Firefox, welcher auf macOS zuverlässiger funktioniert.
-
-**Option B: Manuelle Cookie-Datei (Alternative)**
-
-> [!CAUTION] 
-> **⚠️ Sicherheitsrisiko**: Das manuelle Exportieren und Speichern von Cookies in einer Datei birgt zusätzliche Sicherheitsrisiken:
->
-> - Die `lidl_cookies.json` Datei enthält Ihre Authentifizierungstokens im Klartext
-> - Jeder mit Zugriff auf diese Datei kann auf Ihr Lidl Plus Konto zugreifen
-> - Stellen Sie sicher, dass die Datei angemessene Berechtigungen hat und an einem sicheren Ort gespeichert wird
-> - Löschen Sie die Datei nach Möglichkeit sofort nach der Verwendung
-> - **Laden Sie diese Datei niemals in Cloud-Speicher, GitHub hoch oder teilen Sie sie mit anderen**
-
-- Exportieren Sie Cookies mit einer Browser-Erweiterung wie [EditThisCookie](https://chromewebstore.google.com/detail/editthiscookie-v3/ojfebgpkimhlhcblbalbfjblapadhbol?hl=de&utm_source=ext_sidebar)
-- Speichern Sie diese in einer Datei namens `lidl_cookies.json`
+- **Safari**: macOS erlaubt das Lesen der Safari-Cookies nur mit Festplattenvollzugriff. Erlauben Sie ihn für Ihr Terminal (oder VS Code) unter Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff und starten Sie das Terminal danach neu.
+- **Chrome, Chromium, Edge, Brave**: macOS fragt nach Ihrem Passwort, damit das Tool den Schlüssel des Browsers aus dem Schlüsselbund lesen kann. Klicken Sie auf „Erlauben“. Tritt trotzdem ein "key for cookie decryption"-Fehler auf, verwenden Sie bitte Firefox oder Safari.
 
 **Schritt 2: Datenextraktions-Skript starten**
 
@@ -281,15 +244,18 @@ Sie haben die Wahl zwischen:
 
 Wählen Sie "1" für das Initial Setup und bestätigen Sie mit der Enter-Taste.
 
-**Schritt 4: Authentifizierungsmethode wählen**
+**Schritt 4: Browser wählen**
 
-Wählen Sie aus, wie Sie sich authentifizieren möchten:
+Wählen Sie den Browser, in dem Sie bei Lidl Plus angemeldet sind:
 
-1. Firefox (automatische Cookie-Extraktion)
-2. Chrome (automatische Cookie-Extraktion)
-3. Cookie-Datei (manuell - verwendet `lidl_cookies.json`)
+1. Firefox
+2. Chrome
+3. Chromium
+4. Edge
+5. Brave
+6. Safari (nur macOS)
 
-Wenn Sie Option 3 wählen, stellen Sie sicher, dass Sie zuerst eine `lidl_cookies.json` Datei erstellt haben.
+💡 **Tipp**: Beide Menüs lassen sich überspringen, indem Sie Modus und Browser direkt angeben, z. B. `python get_data.py update --browser firefox`.
 
 **Schritt 5: Automatische Datenextraktion**
 

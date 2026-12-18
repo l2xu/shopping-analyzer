@@ -1,12 +1,14 @@
 """Configuration constants for Lidl API integration."""
 
+import sys
+from typing import Dict
+
 
 class LidlConfig:
     """Configuration constants for Lidl API integration."""
 
     # File paths
     RECEIPTS_JSON_FILE = "lidl_receipts.json"
-    COOKIES_JSON_FILE = "lidl_cookies.json"
 
     # Country settings (can be changed via set_country)
     COUNTRY = "de"
@@ -16,11 +18,29 @@ class LidlConfig:
     REQUEST_DELAY = 0.5
     PAGES_TO_CHECK = 3
 
-    # Browser settings
-    SUPPORTED_BROWSERS = {"firefox": "Firefox", "chrome": "Chrome", "chromium": "Chromium"}
+    # Browsers the Lidl login cookies can be read from. The keys are the
+    # names of the matching browser_cookie3 functions.
+    SUPPORTED_BROWSERS = {
+        "firefox": "Firefox",
+        "chrome": "Chrome",
+        "chromium": "Chromium",
+        "edge": "Edge",
+        "brave": "Brave",
+        "safari": "Safari",
+    }
+    MACOS_ONLY_BROWSERS = {"safari"}
 
     # API settings
     DEFAULT_PAGE_SIZE = 10
+
+    @classmethod
+    def get_available_browsers(cls) -> Dict[str, str]:
+        """Get the supported browsers that exist on this operating system."""
+        return {
+            key: name
+            for key, name in cls.SUPPORTED_BROWSERS.items()
+            if sys.platform == "darwin" or key not in cls.MACOS_ONLY_BROWSERS
+        }
 
     @classmethod
     def get_base_url(cls) -> str:
